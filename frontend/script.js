@@ -13,10 +13,27 @@ const formatBytes = (bytes) => {
   return `${parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`;
 };
 
+const readError = async (response) => {
+  try {
+    const body = await response.json();
+    return body.detail || JSON.stringify(body);
+  } catch (error) {
+    return await response.text();
+  }
+};
+
 const fetchFiles = async () => {
-  const response = await fetch('/files');
-  const data = await response.json();
-  renderFiles(data.files, data.totalOccupiedSize);
+  try {
+    const response = await fetch('/files');
+    if (!response.ok) {
+      throw new Error(await readError(response));
+    }
+    const data = await response.json();
+    renderFiles(data.files, data.totalOccupiedSize);
+  } catch (error) {
+    totalSizeLabel.textContent = 'Unable to load files';
+    filesTable.innerHTML = `<tr><td colspan="6">${error.message}</td></tr>`;
+  }
 };
 
 const renderFiles = (files, totalOccupiedSize) => {
@@ -44,13 +61,16 @@ const renderFiles = (files, totalOccupiedSize) => {
 };
 
 const deleteFile = async (fileId) => {
-  const response = await fetch(`/files/${fileId}`, { method: 'DELETE' });
-  if (!response.ok) {
-    uploadMessage.textContent = 'Unable to delete file.';
-    return;
+  try {
+    const response = await fetch(`/files/${fileId}`, { method: 'DELETE' });
+    if (!response.ok) {
+      throw new Error(await readError(response));
+    }
+    uploadMessage.textContent = 'File deletion updated.';
+    fetchFiles();
+  } catch (error) {
+    uploadMessage.textContent = `Unable to delete file: ${error.message}`;
   }
-  uploadMessage.textContent = 'File deletion updated.';
-  fetchFiles();
 };
 
 uploadForm.addEventListener('submit', async (event) => {
@@ -67,22 +87,24 @@ uploadForm.addEventListener('submit', async (event) => {
     return;
   }
 
-  const response = await fetch('/files', {
-    method: 'POST',
-    body: formData,
-  });
+  try {
+    const response = await fetch('/files', {
+      method: 'POST',
+      body: formData,
+    });
 
-  if (!response.ok) {
-    const body = await response.json();
-    uploadMessage.textContent = body.detail || 'Upload failed';
-    return;
+    if (!response.ok) {
+      throw new Error(await readError(response));
+    }
+
+    const data = await response.json();
+    uploadMessage.textContent = `Uploaded ${data.name}. occurrenceCount=${data.occurrenceCount}`;
+    fileInput.value = '';
+    fileUrlInput.value = '';
+    fetchFiles();
+  } catch (error) {
+    uploadMessage.textContent = `Upload failed: ${error.message}`;
   }
-
-  const data = await response.json();
-  uploadMessage.textContent = `Uploaded ${data.name}. occurrenceCount=${data.occurrenceCount}`;
-  fileInput.value = '';
-  fileUrlInput.value = '';
-  fetchFiles();
 });
 
 fetchFiles();

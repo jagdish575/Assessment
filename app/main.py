@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo import ReturnDocument
+from pymongo.errors import PyMongoError
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -68,6 +69,15 @@ async def homepage():
     return FRONTEND_DIR / "index.html"
 
 
+@app.get("/health")
+async def health_check():
+    try:
+        await client.admin.command("ping")
+    except PyMongoError as exc:
+        raise HTTPException(status_code=503, detail=f"MongoDB connection failed: {exc}")
+    return {"status": "ok", "database": DATABASE_NAME}
+
+
 @app.post("/files")
 async def upload_file(
     file: Optional[UploadFile] = File(None),
@@ -99,28 +109,32 @@ async def upload_file(
         raise HTTPException(status_code=400, detail="Uploaded data is empty")
 
     sha256 = compute_sha256(data)
-    existing = await files_collection.find_one({"sha256": sha256})
-    if existing:
-        updated = await files_collection.find_one_and_update(
-            {"sha256": sha256},
-            {"$inc": {"occurrenceCount": 1}},
-            return_document=ReturnDocument.AFTER,
-        )
-        return JSONResponse(content=serialize_document(updated))
+    try:
+        existing = await files_collection.find_one({"sha256": sha256})
+        if existing:
+            updated = await files_collection.find_one_and_update(
+                {"sha256": sha256},
+                {"$inc": {"occurrenceCount": 1}},
+                return_document=ReturnDocument.AFTER,
+            )
+            return JSONResponse(content=serialize_document(updated))
 
-    storage_path = STORAGE_DIR / sha256
-    storage_path.write_bytes(data)
+        storage_path = STORAGE_DIR / sha256
+        storage_path.write_bytes(data)
 
-    metadata = {
-        "name": filename,
-        "type": content_type,
-        "size": len(data),
-        "sha256": sha256,
-        "occurrenceCount": 1,
-        "uploadDate": datetime.now(timezone.utc),
-        "storagePath": str(storage_path),
-    }
-    result = await files_collection.insert_one(metadata)
+        metadata = {
+            "name": filename,
+            "type": content_type,
+            "size": len(data),
+            "sha256": sha256,
+            "occurrenceCount": 1,
+            "uploadDate": datetime.now(timezone.utc),
+            "storagePath": str(storage_path),
+        }
+        result = await files_collection.insert_one(metadata)
+    except PyMongoError as exc:
+        raise HTTPException(status_code=503, detail=f"MongoDB operation failed: {exc}")
+
     metadata["_id"] = result.inserted_id
     return JSONResponse(content=serialize_document(metadata), status_code=201)
 
@@ -128,8 +142,11 @@ async def upload_file(
 @app.get("/files")
 async def list_files():
     documents = []
-    async for doc in files_collection.find():
-        documents.append(serialize_document(doc))
+    try:
+        async for doc in files_collection.find():
+            documents.append(serialize_document(doc))
+    except PyMongoError as exc:
+        raise HTTPException(status_code=503, detail=f"MongoDB operation failed: {exc}")
     total_occupied_size = sum(item["size"] for item in documents)
     return {"files": documents, "totalOccupiedSize": total_occupied_size}
 
@@ -141,21 +158,30 @@ async def delete_file(file_id: str):
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid file ID")
 
-    document = await files_collection.find_one({"_id": oid})
+    try:
+        document = await files_collection.find_one({"_id": oid})
+    except PyMongoError as exc:
+        raise HTTPException(status_code=503, detail=f"MongoDB operation failed: {exc}")
     if document is None:
         raise HTTPException(status_code=404, detail="File metadata not found")
 
     if document["occurrenceCount"] > 1:
-        updated = await files_collection.find_one_and_update(
-            {"_id": oid},
-            {"$inc": {"occurrenceCount": -1}},
-            return_document=ReturnDocument.AFTER,
-        )
+        try:
+            updated = await files_collection.find_one_and_update(
+                {"_id": oid},
+                {"$inc": {"occurrenceCount": -1}},
+                return_document=ReturnDocument.AFTER,
+            )
+        except PyMongoError as exc:
+            raise HTTPException(status_code=503, detail=f"MongoDB operation failed: {exc}")
         return serialize_document(updated)
 
     storage_path = Path(document["storagePath"])
     if storage_path.exists():
         storage_path.unlink()
 
-    await files_collection.delete_one({"_id": oid})
+    try:
+        await files_collection.delete_one({"_id": oid})
+    except PyMongoError as exc:
+        raise HTTPException(status_code=503, detail=f"MongoDB operation failed: {exc}")
     return {"deleted": True, "id": file_id}
