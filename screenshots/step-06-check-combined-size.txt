@@ -1,0 +1,30 @@
+File Vault API - Testing Protocol Screenshot
+Step 6: Check combined size
+Request: GET /files
+Status: 200
+Expected: totalOccupiedSize = 130
+
+Response JSON:
+{
+  "files": [
+    {
+      "id": "69fdf3504e727e5b66e3fb77",
+      "name": "file-a.txt",
+      "type": "text/plain",
+      "size": 68,
+      "sha256": "a77909711a38f226daf245dcc40cbe981e66abb2848db2a1cee4e989af601627",
+      "occurrenceCount": 2,
+      "uploadDate": "2026-05-08T14:29:36.386750+00:00"
+    },
+    {
+      "id": "69fdf3504e727e5b66e3fb78",
+      "name": "file-b.txt",
+      "type": "text/plain",
+      "size": 62,
+      "sha256": "7cfbb03bebbed4fce7336ab61784501c6a112d6bdb110da889848f74f1aaa324",
+      "occurrenceCount": 1,
+      "uploadDate": "2026-05-08T14:29:36.402095+00:00"
+    }
+  ],
+  "totalOccupiedSize": 130
+}

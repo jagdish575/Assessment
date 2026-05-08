@@ -1,0 +1,11 @@
+File Vault API - Testing Protocol Screenshot
+Step 9: Delete File A second
+Request: DELETE /files/69fdf3504e727e5b66e3fb77
+Status: 200
+Expected: occurrenceCount = 0. File and metadata deleted.
+
+Response JSON:
+{
+  "deleted": true,
+  "id": "69fdf3504e727e5b66e3fb77"
+}

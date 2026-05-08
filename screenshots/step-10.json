@@ -1,0 +1,21 @@
+{
+  "step": 10,
+  "title": "Check final size",
+  "request": "GET /files",
+  "status_code": 200,
+  "expected": "totalOccupiedSize = 62 only",
+  "response": {
+    "files": [
+      {
+        "id": "69fdf3504e727e5b66e3fb78",
+        "name": "file-b.txt",
+        "type": "text/plain",
+        "size": 62,
+        "sha256": "7cfbb03bebbed4fce7336ab61784501c6a112d6bdb110da889848f74f1aaa324",
+        "occurrenceCount": 1,
+        "uploadDate": "2026-05-08T14:29:36.402095+00:00"
+      }
+    ],
+    "totalOccupiedSize": 62
+  }
+}

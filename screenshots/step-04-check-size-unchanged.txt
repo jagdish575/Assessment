@@ -1,0 +1,21 @@
+File Vault API - Testing Protocol Screenshot
+Step 4: Check size unchanged
+Request: GET /files
+Status: 200
+Expected: totalOccupiedSize = 68 unchanged
+
+Response JSON:
+{
+  "files": [
+    {
+      "id": "69fdf3504e727e5b66e3fb77",
+      "name": "file-a.txt",
+      "type": "text/plain",
+      "size": 68,
+      "sha256": "a77909711a38f226daf245dcc40cbe981e66abb2848db2a1cee4e989af601627",
+      "occurrenceCount": 2,
+      "uploadDate": "2026-05-08T14:29:36.386750+00:00"
+    }
+  ],
+  "totalOccupiedSize": 68
+}

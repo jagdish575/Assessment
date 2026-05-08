@@ -1,0 +1,11 @@
+{
+  "step": 9,
+  "title": "Delete File A second",
+  "request": "DELETE /files/69fdf3504e727e5b66e3fb77",
+  "status_code": 200,
+  "expected": "occurrenceCount = 0. File and metadata deleted.",
+  "response": {
+    "deleted": true,
+    "id": "69fdf3504e727e5b66e3fb77"
+  }
+}

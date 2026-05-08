@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>File Vault UI</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>File Vault</h1>
+    <section class="upload-card">
+      <h2>Upload File</h2>
+      <form id="upload-form">
+        <label>
+          Choose file
+          <input type="file" id="file-input" name="file" />
+        </label>
+        <label>
+          Or file URL
+          <input type="url" id="file-url" name="file_url" placeholder="https://example.com/file.pdf" />
+        </label>
+        <button type="submit">Upload</button>
+      </form>
+      <div id="upload-message" class="message"></div>
+    </section>
+
+    <section class="list-card">
+      <div class="list-header">
+        <h2>Stored Files</h2>
+        <span id="total-size">Total occupied size: 0 bytes</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Size</th>
+            <th>Count</th>
+            <th>Uploaded</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="files-table"></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+[
+  {
+    "step": 1,
+    "title": "Upload File A",
+    "request": "POST /files",
+    "status_code": 201,
+    "expected": "File A stored. occurrenceCount = 1",
+    "response": {
+      "id": "69fdf3504e727e5b66e3fb77",
+      "name": "file-a.txt",
+      "type": "text/plain",
+      "size": 68,
+      "sha256": "a77909711a38f226daf245dcc40cbe981e66abb2848db2a1cee4e989af601627",
+      "occurrenceCount": 1,
+      "uploadDate": "2026-05-08T14:29:36.386750+00:00"
+    }
+  },
+  {
+    "step": 2,
+    "title": "Check size after File A",
+    "request": "GET /files",
+    "status_code": 200,
+    "expected": "totalOccupiedSize = 68",
+    "response": {
+      "files": [
+        {
+          "id": "69fdf3504e727e5b66e3fb77",
+          "name": "file-a.txt",
+          "type": "text/plain",
+          "size": 68,
+          "sha256": "a77909711a38f226daf245dcc40cbe981e66abb2848db2a1cee4e989af601627",
+          "occurrenceCount": 1,
+          "uploadDate": "2026-05-08T14:29:36.386750+00:00"
+        }
+      ],
+      "totalOccupiedSize": 68
+    }
+  },
+  {
+    "step": 3,
+    "title": "Upload File A again",
+    "request": "POST /files",
+    "status_code": 200,
+    "expected": "Duplicate detected. occurrenceCount = 2. File NOT re-stored.",
+    "response": {
+      "id": "69fdf3504e727e5b66e3fb77",
+      "name": "file-a.txt",
+      "type": "text/plain",
+      "size": 68,
+      "sha256": "a77909711a38f226daf245dcc40cbe981e66abb2848db2a1cee4e989af601627",
+      "occurrenceCount": 2,
+      "uploadDate": "2026-05-08T14:29:36.386750+00:00"
+    }
+  },
+  {
+    "step": 4,
+    "title": "Check size unchanged",
+    "request": "GET /files",
+    "status_code": 200,
+    "expected": "totalOccupiedSize = 68 unchanged",
+    "response": {
+      "files": [
+        {
+          "id": "69fdf3504e727e5b66e3fb77",
+          "name": "file-a.txt",
+          "type": "text/plain",
+          "size": 68,
+          "sha256": "a77909711a38f226daf245dcc40cbe981e66abb2848db2a1cee4e989af601627",
+          "occurrenceCount": 2,
+          "uploadDate": "2026-05-08T14:29:36.386750+00:00"
+        }
+      ],
+      "totalOccupiedSize": 68
+    }
+  },
+  {
+    "step": 5,
+    "title": "Upload File B",
+    "request": "POST /files",
+    "status_code": 201,
+    "expected": "File B stored. occurrenceCount = 1",
+    "response": {
+      "id": "69fdf3504e727e5b66e3fb78",
+      "name": "file-b.txt",
+      "type": "text/plain",
+      "size": 62,
+      "sha256": "7cfbb03bebbed4fce7336ab61784501c6a112d6bdb110da889848f74f1aaa324",
+      "occurrenceCount": 1,
+      "uploadDate": "2026-05-08T14:29:36.402095+00:00"
+    }
+  },
+  {
+    "step": 6,
+    "title": "Check combined size",
+    "request": "GET /files",
+    "status_code": 200,
+    "expected": "totalOccupiedSize = 130",
+    "response": {
+      "files": [
+        {
+          "id": "69fdf3504e727e5b66e3fb77",
+          "name": "file-a.txt",
+          "type": "text/plain",
+          "size": 68,
+          "sha256": "a77909711a38f226daf245dcc40cbe981e66abb2848db2a1cee4e989af601627",
+          "occurrenceCount": 2,
+          "uploadDate": "2026-05-08T14:29:36.386750+00:00"
+        },
+        {
+          "id": "69fdf3504e727e5b66e3fb78",
+          "name": "file-b.txt",
+          "type": "text/plain",
+          "size": 62,
+          "sha256": "7cfbb03bebbed4fce7336ab61784501c6a112d6bdb110da889848f74f1aaa324",
+          "occurrenceCount": 1,
+          "uploadDate": "2026-05-08T14:29:36.402095+00:00"
+        }
+      ],
+      "totalOccupiedSize": 130
+    }
+  },
+  {
+    "step": 7,
+    "title": "Delete File A first",
+    "request": "DELETE /files/69fdf3504e727e5b66e3fb77",
+    "status_code": 200,
+    "expected": "occurrenceCount drops to 1. File NOT deleted.",
+    "response": {
+      "id": "69fdf3504e727e5b66e3fb77",
+      "name": "file-a.txt",
+      "type": "text/plain",
+      "size": 68,
+      "sha256": "a77909711a38f226daf245dcc40cbe981e66abb2848db2a1cee4e989af601627",
+      "occurrenceCount": 1,
+      "uploadDate": "2026-05-08T14:29:36.386750+00:00"
+    }
+  },
+  {
+    "step": 8,
+    "title": "Check size after first delete",
+    "request": "GET /files",
+    "status_code": 200,
+    "expected": "totalOccupiedSize = 130 unchanged",
+    "response": {
+      "files": [
+        {
+          "id": "69fdf3504e727e5b66e3fb77",
+          "name": "file-a.txt",
+          "type": "text/plain",
+          "size": 68,
+          "sha256": "a77909711a38f226daf245dcc40cbe981e66abb2848db2a1cee4e989af601627",
+          "occurrenceCount": 1,
+          "uploadDate": "2026-05-08T14:29:36.386750+00:00"
+        },
+        {
+          "id": "69fdf3504e727e5b66e3fb78",
+          "name": "file-b.txt",
+          "type": "text/plain",
+          "size": 62,
+          "sha256": "7cfbb03bebbed4fce7336ab61784501c6a112d6bdb110da889848f74f1aaa324",
+          "occurrenceCount": 1,
+          "uploadDate": "2026-05-08T14:29:36.402095+00:00"
+        }
+      ],
+      "totalOccupiedSize": 130
+    }
+  },
+  {
+    "step": 9,
+    "title": "Delete File A second",
+    "request": "DELETE /files/69fdf3504e727e5b66e3fb77",
+    "status_code": 200,
+    "expected": "occurrenceCount = 0. File and metadata deleted.",
+    "response": {
+      "deleted": true,
+      "id": "69fdf3504e727e5b66e3fb77"
+    }
+  },
+  {
+    "step": 10,
+    "title": "Check final size",
+    "request": "GET /files",
+    "status_code": 200,
+    "expected": "totalOccupiedSize = 62 only",
+    "response": {
+      "files": [
+        {
+          "id": "69fdf3504e727e5b66e3fb78",
+          "name": "file-b.txt",
+          "type": "text/plain",
+          "size": 62,
+          "sha256": "7cfbb03bebbed4fce7336ab61784501c6a112d6bdb110da889848f74f1aaa324",
+          "occurrenceCount": 1,
+          "uploadDate": "2026-05-08T14:29:36.402095+00:00"
+        }
+      ],
+      "totalOccupiedSize": 62
+    }
+  }
+]

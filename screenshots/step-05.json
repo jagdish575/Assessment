@@ -1,0 +1,16 @@
+{
+  "step": 5,
+  "title": "Upload File B",
+  "request": "POST /files",
+  "status_code": 201,
+  "expected": "File B stored. occurrenceCount = 1",
+  "response": {
+    "id": "69fdf3504e727e5b66e3fb78",
+    "name": "file-b.txt",
+    "type": "text/plain",
+    "size": 62,
+    "sha256": "7cfbb03bebbed4fce7336ab61784501c6a112d6bdb110da889848f74f1aaa324",
+    "occurrenceCount": 1,
+    "uploadDate": "2026-05-08T14:29:36.402095+00:00"
+  }
+}

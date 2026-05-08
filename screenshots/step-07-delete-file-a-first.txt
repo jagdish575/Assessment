@@ -1,0 +1,16 @@
+File Vault API - Testing Protocol Screenshot
+Step 7: Delete File A first
+Request: DELETE /files/69fdf3504e727e5b66e3fb77
+Status: 200
+Expected: occurrenceCount drops to 1. File NOT deleted.
+
+Response JSON:
+{
+  "id": "69fdf3504e727e5b66e3fb77",
+  "name": "file-a.txt",
+  "type": "text/plain",
+  "size": 68,
+  "sha256": "a77909711a38f226daf245dcc40cbe981e66abb2848db2a1cee4e989af601627",
+  "occurrenceCount": 1,
+  "uploadDate": "2026-05-08T14:29:36.386750+00:00"
+}
