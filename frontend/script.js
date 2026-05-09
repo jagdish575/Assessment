@@ -70,6 +70,7 @@ const deleteFile = async (fileId) => {
     fetchFiles();
   } catch (error) {
     uploadMessage.textContent = `Unable to delete file: ${error.message}`;
+    fetchFiles();
   }
 };
 
